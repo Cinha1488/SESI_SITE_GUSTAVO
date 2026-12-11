@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rank SESI - 2ª SÉRIE B</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <div class="logo-area">
+            <img src="logo_sesi.png" alt="Logo SESI">
+        </div>
+        <div class="titulo-area">
+            <h1>Rank <span>SESI</span></h1>
+        </div>
+        <div class="spacer">
+            <button id="btn-sair" type="button" class="btn btn-sair" style="display: none;">Sair</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- TELA DE LOGIN -->
+        <section id="login-section" class="login-box">
+            <div class="card login-card">
+                <div class="card-icon">🔐</div>
+                <h3>Acesso ao Ranking</h3>
+                <p class="status">Entre para montar, personalizar e avaliar os alunos</p>
+
+                <form id="login-form" class="login-form">
+                    <div class="campo">
+                        <label for="usuario">Usuário</label>
+                        <input type="text" id="usuario" placeholder="Ex: admin" required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="senha">Senha</label>
+                        <input type="password" id="senha" placeholder="Ex: sesi123" required>
+                    </div>
+
+                    <button type="submit" class="btn">Entrar</button>
+                    <p id="erro-login" class="erro-msg" style="display: none;">Usuário ou senha inválidos.</p>
+                </form>
+            </div>
+        </section>
+
+        <!-- ÁREA DO RANKING (APÓS LOGIN) -->
+        <section id="ranking-section" style="display: none;">
+            <!-- RESUMO DO RANKING -->
+            <div class="monitoramento">
+                <div class="info-card">
+                    <div class="info-icon">👥</div>
+                    <div class="info-content">
+                        <span class="label">Alunos no Rank</span>
+                        <h2 id="total-alunos">0</h2>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-icon">🏆</div>
+                    <div class="info-content">
+                        <span class="label">Líder Atual</span>
+                        <h2 id="lider-nome">-</h2>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CADASTRO RÁPIDO DE NOVO ALUNO -->
+            <div class="card cadastro-card">
+                <h3>Adicionar Aluno ao Rank</h3>
+                <p class="status">Cadastre o aluno e depois clique nele para personalizar o perfil e virar os 3 cards de avaliação</p>
+
+                <form id="cadastro-form" class="cadastro-form">
+                    <div class="campo">
+                        <label for="nome-aluno">Nome do Aluno</label>
+                        <input type="text" id="nome-aluno" placeholder="Nome completo" required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="tag-aluno">Tag / @ (Opcional)</label>
+                        <input type="text" id="tag-aluno" placeholder="Ex: @lucas.2b">
+                    </div>
+
+                    <div class="campo">
+                        <label for="bio-aluno">Bio / Status (Opcional)</label>
+                        <input type="text" id="bio-aluno" placeholder="Ex: Foco nos projetos SESI">
+                    </div>
+
+                    <div class="campo campo-botao">
+                        <button type="submit" class="btn">Adicionar Aluno</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- GRADE DE CARDS DOS ALUNOS -->
+            <div id="cards-grid" class="cards-grid"></div>
+        </section>
+    </main>
+
+    <!-- MODAL PERFIL PERSONALIZÁVEL + 3 CARDS QUE VIRAM PARA AVALIAR -->
+    <div id="modal-aluno" class="modal-overlay" style="display: none;">
+        <div class="modal-painel">
+            <div class="modal-topo">
+                <h3>Perfil & Avaliação do Aluno</h3>
+                <button id="btn-fechar-modal" type="button" class="btn-fechar-modal">✕</button>
+            </div>
+
+            <!-- CABEÇALHO PERSONALIZÁVEL ESTILO INSTA / DISCORD -->
+            <div id="perfil-preview" class="perfil-preview">
+                <div id="perfil-banner" class="perfil-banner"></div>
+                <div class="perfil-corpo">
+                    <div id="perfil-avatar" class="perfil-avatar">🎓</div>
+                    <div class="perfil-info-texto">
+                        <div class="perfil-linha-nome">
+                            <h4 id="perfil-nome-exibido">Nome</h4>
+                            <span id="perfil-tag-exibido" class="perfil-tag">@aluno</span>
+                        </div>
+                        <p id="perfil-bio-exibido" class="perfil-bio">Bio do aluno</p>
+                    </div>
+                    <div class="perfil-media-box">
+                        <span id="perfil-media-valor" class="perfil-media-valor">0</span>
+                        <span class="perfil-media-label">MÉDIA / 3</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONFIGURAÇÕES DE PERFIL (ESTILO INSTA / DISCORD) -->
+            <div class="custom-perfil-box">
+                <h4>Personalizar Perfil (Estilo Insta / Discord)</h4>
+                <div class="custom-grid">
+                    <div class="campo">
+                        <label for="edit-tag">Tag / @</label>
+                        <input type="text" id="edit-tag" placeholder="@usuario">
+                    </div>
+
+                    <div class="campo">
+                        <label for="edit-bio">Bio / Status</label>
+                        <input type="text" id="edit-bio" placeholder="Escreva sua bio...">
+                    </div>
+
+                    <div class="campo">
+                        <label for="edit-foto">Avatar (Emoji ou URL de Imagem)</label>
+                        <input type="text" id="edit-foto" placeholder="Ex: 🤖 ou https://...">
+                    </div>
+
+                    <div class="campo">
+                        <label for="edit-banner">Tema do Banner</label>
+                        <select id="edit-banner" class="select-custom">
+                            <option value="azul-marinho">Azul Marinho Clássico</option>
+                            <option value="azul-aco">Azul Aço / Cinza</option>
+                            <option value="azul-royal">Azul Royal Vibrante</option>
+                            <option value="ardosia">Cinza Ardósia Escuro</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="custom-acoes">
+                    <button id="btn-salvar-perfil" type="button" class="btn btn-pequeno">Salvar Perfil</button>
+                </div>
+            </div>
+
+            <!-- 3 CARDS QUE VIRAM AO CLICAR PARA AVALIAR -->
+            <div class="avaliacao-area">
+                <h4>Avaliação dos 3 Aspectos (Clique no card para virar e avaliar de 0 a 100)</h4>
+
+                <div class="flip-cards-grid">
+                    <!-- CARD 1: DESEMPENHO ESCOLAR -->
+                    <div id="flip-desempenho" class="flip-card" data-aspecto="desempenho">
+                        <div class="flip-inner">
+                            <div class="flip-front">
+                                <span class="flip-tag">ASPECTO 01</span>
+                                <div class="flip-icone">📚</div>
+                                <h5>Desempenho Escolar</h5>
+                                <div id="valor-frente-desempenho" class="flip-nota-grande">0</div>
+                                <span class="flip-dica">Clique para virar e avaliar</span>
+                            </div>
+                            <div class="flip-back">
+                                <span class="flip-tag">AVALIAR (0 - 100)</span>
+                                <h5>Desempenho Escolar</h5>
+                                <input type="number" id="input-desempenho" class="flip-input" min="0" max="100">
+                                <div class="flip-botoes">
+                                    <button type="button" class="btn btn-pequeno btn-salvar-aspecto" data-aspecto="desempenho">Salvar</button>
+                                    <button type="button" class="btn btn-secundario btn-pequeno btn-virar-aspecto" data-aspecto="desempenho">Virar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CARD 2: CARA SESI -->
+                    <div id="flip-caraSesi" class="flip-card" data-aspecto="caraSesi">
+                        <div class="flip-inner">
+                            <div class="flip-front">
+                                <span class="flip-tag">ASPECTO 02</span>
+                                <div class="flip-icone">⚡</div>
+                                <h5>Cara SESI</h5>
+                                <div id="valor-frente-caraSesi" class="flip-nota-grande">0</div>
+                                <span class="flip-dica">Clique para virar e avaliar</span>
+                            </div>
+                            <div class="flip-back">
+                                <span class="flip-tag">AVALIAR (0 - 100)</span>
+                                <h5>Cara SESI</h5>
+                                <input type="number" id="input-caraSesi" class="flip-input" min="0" max="100">
+                                <div class="flip-botoes">
+                                    <button type="button" class="btn btn-pequeno btn-salvar-aspecto" data-aspecto="caraSesi">Salvar</button>
+                                    <button type="button" class="btn btn-secundario btn-pequeno btn-virar-aspecto" data-aspecto="caraSesi">Virar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CARD 3: COMPORTAMENTO -->
+                    <div id="flip-comportamento" class="flip-card" data-aspecto="comportamento">
+                        <div class="flip-inner">
+                            <div class="flip-front">
+                                <span class="flip-tag">ASPECTO 03</span>
+                                <div class="flip-icone">🤝</div>
+                                <h5>Comportamento</h5>
+                                <div id="valor-frente-comportamento" class="flip-nota-grande">0</div>
+                                <span class="flip-dica">Clique para virar e avaliar</span>
+                            </div>
+                            <div class="flip-back">
+                                <span class="flip-tag">AVALIAR (0 - 100)</span>
+                                <h5>Comportamento</h5>
+                                <input type="number" id="input-comportamento" class="flip-input" min="0" max="100">
+                                <div class="flip-botoes">
+                                    <button type="button" class="btn btn-pequeno btn-salvar-aspecto" data-aspecto="comportamento">Salvar</button>
+                                    <button type="button" class="btn btn-secundario btn-pequeno btn-virar-aspecto" data-aspecto="comportamento">Virar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 SESI SENAI Campo Largo - 2ª SÉRIE B</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
